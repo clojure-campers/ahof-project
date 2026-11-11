@@ -6,7 +6,7 @@
    :constant/paddle-width 16
    :constant/paddle-speed 2
    :constant/paddle-height 2
-   :constant/ball-max-velocity-x 1.5
+   :constant/ball-max-velocity-x 3
    :constant/ball-radius 1
    :constant/brick-columns 10
    :constant/brick-rows 10
