@@ -1,19 +1,119 @@
 (ns brickbreaker.optim.chp7
   (:require
+   [brickbreaker.game :as g]
+   [brickbreaker.random :as random]
+   [clojure.math.combinatorics :as combo]
+   [brickbreaker.constants :as constants]
    [hyperfiddle.rcf :as rcf]))
 
-;; Level 1: The Grid States.
-;; Write a function that generates the states for a 4×4 grid world as a sequence of [row col] vectors.
+;; State
 
-;; From Listing 7.2:
-(def grid-states
-  (for [r (range 4) c (range 4)] [r c]))
+(def state (g/new-game {}))
 
-;; Reformatted:
-(def grid-states
-  (for [r (range 4)
-        c (range 4)]
-    [r c]))
+(let [constants {:constant/world-width 100
+                 :constant/world-height 100
+                 :constant/paddle-width 16
+                 :constant/paddle-speed 2
+                 :constant/paddle-height 2
+                 :constant/ball-max-velocity-x 3
+                 :constant/ball-radius 1
+                 :constant/brick-columns 10
+                 :constant/brick-rows 10
+                 :constant/brick-width 10
+                 :constant/brick-height 4
+                 :constant/bricks-top 10}
+      bricks (random/random-bricks {:seed 124
+                                    :columns (:constant/brick-columns constants)
+                                    :rows (:constant/brick-rows constants)
+                                    :fill-percent 1.0})]
+  bricks
+  #_)
+
+;; real state example
+
+#_{:state/game-tick 0
+   :state/game-status :status/playing
+   :state/bricks-broken 0
+   :state/paddle-location {:location/x 50
+                           :location/y 95}
+   :state/ball-location {:location/x 50
+                         :location/y 90}
+   :state/ball-velocity {:velocity/x 0.7
+                         :velocity/y -1}
+   :state/bricks-alive #{[0 0] ,,,}}
+
+(defn bucket
+  [resolution value vmin vmax]
+  (int (* (/ (- value vmin)
+             (- vmax vmin))
+          resolution)))
+
+;; values are bucketed into 5ths
+;; so a possible of range of [0.0 1.0] is
+;; bucketed into #{0 1 2 3 4}
+
+;; 6 variables, 5 buckets => 5^6 => 15,625 states
+(def resolution 5)
+(defn real-state->compressed-state
+  [{:state/keys [bricks-alive paddle-location ball-location ball-velocity]}]
+  {:sim-state/alive-brick-count (bucket resolution
+                                        (count bricks-alive)
+                                        0
+                                        (* (:constant/brick-columns constants/constants)
+                                           (:constant/brick-rows constants/constants)))
+   :sim-state/paddle-position (bucket resolution
+                                      (:location/x paddle-location)
+                                      (/ (:constant/paddle-width constants/constants)
+                                         2)
+                                      (- (:constant/world-width constants/constants)
+                                         (/ (:constant/paddle-width constants/constants)
+                                            2)))
+   :sim-state/ball-x (bucket resolution
+                             (:location/x ball-location)
+                             0
+                             (:constant/world-width constants/constants))
+   :sim-state/ball-y (bucket resolution
+                             (:location/y ball-location)
+                             0
+                             (:constant/world-height constants/constants))
+   :sim-state/ball-vx (bucket resolution
+                              (:velocity/x ball-velocity)
+                              0
+                              (:ball/max-velocity-x constants/constants))
+   :sim-state/ball-vy (bucket resolution
+                              (:velocity/y ball-velocity)
+                              0
+                              (:ball/max-velocity-x constants/constants))})
+
+(defn compressed-state->real-state [state]
+  ;; TODO
+  )
+
+(defn compressed-state-and-action->compressed-states-and-probabilities
+  [state action]
+  ;; TODO
+  )
+
+(defn all-states []
+  ;; WIP
+  (for [brick-alive :TODO
+        paddle-location-x (range 0 resolution)
+        ball-location-x (range 0 resolution)
+        ball-location-y (range 0 resolution)
+        ball-velocity-x (range 0 resolution)
+        ball-velocity-y (range 0 resolution)]
+    {:sim-state/ball-y :TODO}))
+
+(def states
+  ;; TODO
+  [])
+
+
+;; Transition
+
+
+;; Reward
+
 
 ;; Level 2: The Transition Function.
 ;; Implement the deterministic grid-transition function from Section 7.2.2. Test it manually: what happens when you move :up from [0 0]?
